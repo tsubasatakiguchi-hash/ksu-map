@@ -1,881 +1,473 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KSC Campus Atlas | 関西学院大学 神戸三田キャンパス</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関西学院大学 神戸三田キャンパス 立体マップ</title>
 <style>
-:root {
-  --green: #315d4c;
-  --paper: #f5f4ee;
-  --ink: #24312d;
-  --muted: #718078;
-  --line: #e3e5dc;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: "Noto Sans JP", sans-serif;
-}
-
-header {
-  height: 72px;
-  padding: 0 25px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #fbfaf6;
-  border-bottom: 1px solid var(--line);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--green);
-  color: white;
-  display: grid;
-  place-items: center;
-  font-size: 21px;
-  font-family: Georgia, serif;
-}
-
-.brand strong {
-  font-size: 13px;
-  letter-spacing: .08em;
-}
-
-.brand small {
-  display: block;
-  color: var(--muted);
-  font-size: 9px;
-  margin-top: 3px;
-}
-
-header a {
-  color: var(--green);
-  font-size: 11px;
-  text-decoration: none;
-}
-
-main {
-  max-width: 1500px;
-  margin: auto;
-  padding: 28px;
-}
-
-.intro {
-  margin-bottom: 22px;
-}
-
-.eyebrow {
-  color: #9b8358;
-  font-size: 10px;
-  letter-spacing: .2em;
-  font-weight: bold;
-}
-
-h1 {
-  font-family: Georgia, serif;
-  font-weight: 500;
-  font-size: clamp(27px, 4vw, 43px);
-  margin: 10px 0;
-  line-height: 1.3;
-}
-
-.intro p {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
-  gap: 18px;
-}
-
-.stage {
-  position: relative;
-  min-height: 620px;
-  overflow: hidden;
-  border-radius: 18px;
-  background: #e8e9df;
-  border: 1px solid #d9ddd2;
-}
-
-#scene {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  inset: 0;
-  display: block;
-}
-
-.hud {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  pointer-events: none;
-}
-
-.pill {
-  background: #fbfaf2ee;
-  border: 1px solid #d9ded4;
-  border-radius: 30px;
-  padding: 8px 11px;
-  font-size: 10px;
-  color: #56645b;
-}
-
-.controls {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  display: grid;
-  gap: 6px;
-}
-
-button {
-  cursor: pointer;
-  border: 1px solid #d4d9cf;
-  background: #fbfaf2;
-  color: #405348;
-  border-radius: 8px;
-  padding: 9px 12px;
-  font-size: 11px;
-}
-
-button:hover {
-  background: var(--green);
-  color: white;
-}
-
-.compass {
-  position: absolute;
-  bottom: 18px;
-  left: 18px;
-  border-radius: 50%;
-  width: 55px;
-  height: 55px;
-  display: grid;
-  place-items: center;
-  background: #fbfaf2ee;
-  font-size: 11px;
-}
-
-.legend {
-  position: absolute;
-  bottom: 18px;
-  right: 18px;
-  background: #fbfaf2ee;
-  padding: 12px;
-  border-radius: 10px;
-  font-size: 10px;
-  line-height: 2;
-}
-
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.panel {
-  background: #fbfaf6;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 16px;
-}
-
-.panel h2 {
-  font-size: 12px;
-  margin: 0 0 12px;
-}
-
-.panel p {
-  font-size: 11px;
-  line-height: 1.8;
-  color: var(--muted);
-}
-
-.viewrow {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-}
-
-.viewrow button {
-  padding: 9px 2px;
-}
-
-.search {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font-size: 12px;
-}
-
-.list {
-  max-height: 230px;
-  overflow-y: auto;
-  margin-top: 10px;
-}
-
-.place {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  padding: 10px;
-}
-
-.place:hover,
-.place.active {
-  background: #edf1e9;
-  color: var(--green);
-}
-
-.detail h3 {
-  font-family: Georgia, serif;
-  font-size: 21px;
-  font-weight: 500;
-  margin: 8px 0;
-}
-
-.kind {
-  color: #9b8358;
-  font-size: 9px;
-  letter-spacing: .15em;
-}
-
-.floor {
-  display: inline-block;
-  background: var(--green);
-  color: white;
-  padding: 10px 13px;
-  text-decoration: none;
-  border-radius: 7px;
-  font-size: 10px;
-  margin-top: 8px;
-}
-
-.floor.disabled {
-  background: #e9ebe5;
-  color: #858e86;
-}
-
-footer {
-  margin-top: 22px;
-  font-size: 10px;
-  color: #899189;
-  line-height: 1.8;
-}
-
-@media(max-width:900px) {
-  main { padding: 18px; }
-  .layout { grid-template-columns: 1fr; }
-  .stage { min-height: 60vh; }
-}
-
-@media(max-width:550px) {
-  header { padding: 0 12px; }
-  header a { font-size: 9px; }
-  .stage { min-height: 480px; }
-  .hud { max-width: 65%; }
-  .legend { font-size: 9px; }
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5ee;color:#29372e;font-family:system-ui,"Yu Gothic",sans-serif}
+.app{height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;padding:12px}
+.stage{position:relative;overflow:hidden;border:1px solid #d7ddcf;border-radius:20px;background:#e6ebe2}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.pill,.help,.legend,.compass{position:absolute;background:#fffef0e8;border:1px solid #d7ddcf;color:#56645a;font-size:12px}
+.pill{top:14px;left:14px;border-radius:30px;padding:10px 14px}
+.help{top:14px;left:180px;border-radius:30px;padding:10px 14px}
+.legend{bottom:14px;right:14px;border-radius:12px;padding:10px 14px;line-height:1.8}
+.compass{bottom:14px;left:14px;border-radius:50%;width:58px;height:58px;display:grid;place-items:center}
+.controls{position:absolute;right:14px;top:14px;display:grid;gap:6px}
+button{background:#fffef4;border:1px solid #d7ddcf;border-radius:10px;padding:9px 12px;color:#29372e;font:inherit;cursor:pointer}
+button:hover{background:#edf2e8}
+.controls button{min-width:96px;font-size:12px}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.panel{background:#fffef9;border:1px solid #d7ddcf;border-radius:16px;padding:15px;overflow:auto}
+h1{font-size:17px;margin:0 0 7px;line-height:1.45}
+.sub{font-size:12px;line-height:1.7;color:#69756c;margin:0}
+.search{width:100%;padding:9px;border:1px solid #d7ddcf;border-radius:9px;margin:10px 0;font:inherit}
+.building-list{display:grid;gap:5px}
+.building-list button{text-align:left;font-size:12px}
+.building-list button.active{background:#e5eee3;border-color:#78947d}
+.detail{flex:1}
+.detail-name{font-weight:700;font-size:17px}
+.detail p{font-size:13px;line-height:1.8;color:#56645a}
+.detail a{color:#315c46}
+.note{font-size:11px!important;color:#7b857c!important}
+@media(max-width:800px){
+body{overflow:auto}
+.app{height:auto;min-height:100vh;grid-template-columns:1fr}
+.stage{height:62vh;min-height:400px}
+.help{display:none}
+.detail{min-height:190px}
 }
 </style>
 </head>
-
 <body>
-
-<header>
-  <div class="brand">
-    <div class="logo">K</div>
-    <div>
-      <strong>KWANSEI GAKUIN UNIVERSITY</strong>
-      <small>KOBE SANDA CAMPUS · CAMPUS ATLAS</small>
-    </div>
-  </div>
-  <a href="https://www.kwansei.ac.jp/ksc/map/"
-     target="_blank">公式キャンパスマップ ↗</a>
-</header>
-
-<main>
-
-<section class="intro">
-  <div class="eyebrow">EXPLORE THE CAMPUS</div>
-  <h1>神戸三田キャンパスを、<br>立体的に歩いてみよう。</h1>
-  <p>建物を選ぶと施設情報を確認できます。ドラッグで回転、スクロールで拡大。</p>
-</section>
-
-<div class="layout">
-
-<section class="stage">
-  <canvas id="scene"></canvas>
-
-  <div class="hud">
-    <span class="pill">KSC / SANDA, HYOGO</span>
-    <span class="pill">ドラッグ：回転 ・ スクロール：ズーム</span>
-  </div>
-
-  <div class="controls">
-    <button id="reset">⟲ 初期視点</button>
-    <button id="zoomIn">＋ 拡大</button>
-    <button id="zoomOut">－ 縮小</button>
-  </div>
-
-  <div class="compass">N ↑</div>
-
-  <div class="legend">
-    🏢 校舎・施設<br>
-    🌳 緑地・芝生<br>
-    ▰ 道路・駐車場
-  </div>
-</section>
+<div class="app">
+<main class="stage">
+<canvas id="campus"></canvas>
+<div class="pill">KSC / SANDA, HYOGO</div>
+<div class="help">ドラッグ：回転　ホイール：ズーム　建物をクリック：詳細</div>
+<div class="controls">
+<button id="reset">↺ 初期視点</button>
+<button id="zoomIn">＋ 拡大</button>
+<button id="zoomOut">－ 縮小</button>
+<button id="north">北向き</button>
+</div>
+<div class="compass">N ↑</div>
+<div class="legend">🏢 校舎・施設<br>🌳 緑地・芝生<br>▰ 道路・駐車場</div>
+</main>
 
 <aside class="side">
-
 <section class="panel">
-  <h2>VIEW POINT　視点切り替え</h2>
-  <div class="viewrow">
-    <button data-view="N">北</button>
-    <button data-view="E">東</button>
-    <button data-view="S">南</button>
-    <button data-view="W">西</button>
-  </div>
-  <p>マウスで自由に回転できます。</p>
-</section>
-
-<section class="panel">
-  <h2>BUILDING LIST　施設一覧</h2>
-  <input class="search" id="filter"
-         placeholder="建物名で検索">
-  <div class="list" id="places"></div>
+<h1>関西学院大学<br>神戸三田キャンパス</h1>
+<p class="sub">立体的に見渡すための概略モデルです。ドラッグで視点を回転できます。</p>
+<input id="search" class="search" placeholder="施設名で検索">
+<div id="buildingList" class="building-list"></div>
 </section>
 
 <section class="panel detail" id="detail">
-  <div class="kind">SELECT A BUILDING</div>
-  <h3>建物を選択してください</h3>
-  <p>マップ上の建物をクリックすると詳細が表示されます。</p>
+<div class="detail-name">施設を選択してください</div>
+<p>地図上の建物、または施設一覧を選ぶと、ここに説明が表示されます。</p>
 </section>
-
-<section class="panel">
-  <h2>ABOUT THIS MAP</h2>
-  <p>
-    このマップはキャンパスの概略3Dモデルです。
-    建物の正確な寸法や標高については公式資料との照合が必要です。
-  </p>
-</section>
-
 </aside>
 </div>
 
-<footer>
-参考：
-<a href="https://www.kwansei.ac.jp/ksc/map/">大学公式キャンパスマップ</a>
-<br>
-※本ページは大学公式サイトではありません。
-</footer>
+<script>
+(()=>{
+"use strict";
 
-</main>
+const canvas=document.getElementById("campus");
+const ctx=canvas.getContext("2d");
 
-<script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-import { OrbitControls } from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-
-// ---------------------------
-// 基本設定
-// ---------------------------
-
-const canvas = document.querySelector('#scene');
-const stage = canvas.parentElement;
-
-const renderer = new THREE.WebGLRenderer({
-  canvas,
-  antialias: true
-});
-
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color('#e8e9df');
-
-const camera = new THREE.PerspectiveCamera(
-  42, 1, 0.1, 1000
-);
-
-camera.position.set(90, 90, 105);
-
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.target.set(0, 3, 0);
-controls.maxPolarAngle = Math.PI * 0.47;
-controls.minDistance = 55;
-controls.maxDistance = 220;
-
-// ---------------------------
-// 照明
-// ---------------------------
-
-scene.add(new THREE.HemisphereLight(
-  0xffffff, 0x78836f, 2
-));
-
-const sun = new THREE.DirectionalLight(
-  0xfff5df, 2.3
-);
-
-sun.position.set(-55, 100, 55);
-sun.castShadow = true;
-scene.add(sun);
-
-// ---------------------------
-// マテリアル
-// ---------------------------
-
-function material(color) {
-  return new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.9
-  });
+if(!ctx){
+document.getElementById("detail").textContent="このブラウザでは描画機能を利用できません。";
+return;
 }
 
-const grass = material('#9eaf91');
-const grass2 = material('#b5c2a6');
-const road = material('#aeb6b1');
-const buildingMat = material('#d8d4c5');
-const roof = material('#a8aa9e');
-const glass = material('#9eafa9');
-const white = material('#f0eee4');
-
-// ---------------------------
-// 地面
-// ---------------------------
-
-const ground = new THREE.Mesh(
-  new THREE.BoxGeometry(150, 2, 130),
-  grass
-);
-
-ground.position.y = -2;
-ground.receiveShadow = true;
-scene.add(ground);
-
-// 地形の段差（概略表現）
-
-for (let i = 0; i < 5; i++) {
-  const terrain = new THREE.Mesh(
-    new THREE.BoxGeometry(
-      145 - i * 8,
-      0.35,
-      125 - i * 7
-    ),
-    i % 2 ? grass2 : grass
-  );
-
-  terrain.position.y = -0.75 + i * 0.12;
-  scene.add(terrain);
+const B=[
+{
+id:"a",
+name:"校舎エリア A",
+x:-105,z:-45,w:75,d:46,h:27,
+desc:"授業・研究に関わる校舎エリアを表す概略モデルです。実際の建物名称や用途は大学公式案内で確認してください。"
+},
+{
+id:"b",
+name:"校舎エリア B",
+x:5,z:-65,w:82,d:48,h:34,
+desc:"複数階の校舎を想定した概略モデルです。"
+},
+{
+id:"c",
+name:"校舎エリア C",
+x:112,z:-32,w:68,d:45,h:24,
+desc:"教育・研究施設を表す概略モデルです。"
+},
+{
+id:"d",
+name:"アカデミック・コモンズ",
+x:-38,z:18,w:65,d:43,h:22,
+desc:"学生同士の学びや交流を支える施設です。"
+},
+{
+id:"e",
+name:"図書館メディア館",
+x:58,z:42,w:72,d:48,h:28,
+desc:"図書・学習資料などを利用する施設です。最新の館内案内は大学公式サイトで確認してください。",
+url:"https://www.kwansei.ac.jp/ksc/"
+},
+{
+id:"f",
+name:"体育施設エリア",
+x:-145,z:100,w:78,d:52,h:18,
+desc:"体育・課外活動に関わる施設群を表した概略表示です。"
+},
+{
+id:"g",
+name:"礼拝堂周辺",
+x:-30,z:112,w:48,d:36,h:19,
+desc:"礼拝堂周辺を示す概略モデルです。"
+},
+{
+id:"h",
+name:"学生支援・厚生施設",
+x:105,z:118,w:62,d:42,h:18,
+desc:"学生生活を支える施設群を表した概略モデルです。"
 }
-
-// ---------------------------
-// 道路
-// ---------------------------
-
-function addRoad(x, z, width, depth) {
-  const roadMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(width, 0.16, depth),
-    road
-  );
-
-  roadMesh.position.set(x, -0.7, z);
-  scene.add(roadMesh);
-}
-
-addRoad(0, 0, 7, 116);
-addRoad(-35, 2, 75, 5);
-addRoad(30, 2, 65, 5);
-addRoad(0, -42, 90, 4);
-addRoad(0, 43, 90, 4);
-addRoad(-17, 0, 4, 90);
-addRoad(22, 0, 4, 90);
-
-// ---------------------------
-// 建物データ
-// ---------------------------
-
-const buildings = [
-  ['I号館', '講義室・研究室など', -27, -19, 15, 9, 12, '学部・研究施設'],
-  ['II号館', '講義・研究などに利用される校舎', -8, -20, 14, 10, 12, '学部・研究施設'],
-  ['III号館', '講義室・研究室など', 12, -20, 15, 10, 13, '学部・研究施設'],
-  ['IV号館', '講義・研究などに利用される校舎', 32, -18, 14, 11, 12, '学部・研究施設'],
-  ['V号館', '講義室・研究室など', -29, 4, 14, 10, 13, '学部・研究施設'],
-  ['VI号館', '講義・研究などに利用される校舎', -8, 5, 15, 12, 13, '学部・研究施設'],
-  ['VII号館', '講義・研究などに利用される校舎', 14, 5, 14, 11, 13, '学部・研究施設'],
-  ['VIII号館', '講義室・事務室など', 34, 5, 13, 10, 12, '学部・研究施設'],
-  ['アカデミックコモンズ', '学生の学習・交流・活動の拠点', 0, 26, 20, 8, 13, '学習・交流施設'],
-  ['図書メディア館', '図書・学習・メディア利用の施設', -25, 27, 16, 10, 12, '図書・学習施設'],
-  ['体育館', '体育・課外活動施設', 43, 25, 17, 9, 13, '体育施設'],
-  ['ランバス記念礼拝堂', '礼拝や大学行事などに使用', -43, 15, 10, 10, 10, '礼拝施設'],
-  ['第一厚生棟', '食堂・売店など', -43, -8, 10, 7, 9, '食堂・売店'],
-  ['第二厚生棟', '食堂・売店など', 47, -5, 10, 7, 9, '食堂・売店'],
-  ['第三厚生棟', '食堂・売店など', 45, -22, 10, 7, 9, '食堂・売店'],
-  ['理工学部別館', '研究・教育関連施設', -48, -20, 10, 8, 9, '研究施設']
 ];
 
-// ---------------------------
-// 建物生成
-// ---------------------------
+let yaw=-.68;
+let zoom=1;
+let W=1;
+let H=1;
+let sc=1;
+let drag=null;
+let selected=null;
 
-const buildingObjects = [];
+const hits=[];
 
-function createBuilding(data) {
-
-  const [
-    name, description,
-    x, z, width, height, depth, category
-  ] = data;
-
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-  scene.add(group);
-
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(width, height, depth),
-    buildingMat
-  );
-
-  body.position.y = height / 2;
-  body.castShadow = true;
-  body.receiveShadow = true;
-
-  body.userData = {
-    name,
-    description,
-    category
-  };
-
-  group.add(body);
-  buildingObjects.push(body);
-
-  // 屋根
-
-  const roofMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(
-      width * 0.92, 0.6, depth * 0.92
-    ),
-    roof
-  );
-
-  roofMesh.position.y = height + 0.3;
-  group.add(roofMesh);
-
-  // 外壁の窓帯
-
-  for (let y = 2; y < height; y += 2.3) {
-
-    const band = new THREE.Mesh(
-      new THREE.BoxGeometry(
-        width + 0.04, 0.22, depth + 0.04
-      ),
-      glass
-    );
-
-    band.position.y = y;
-    group.add(band);
-  }
-
-  // 建物ラベル
-
-  const label = createLabel(name);
-  label.position.set(0, height + 3, 0);
-  group.add(label);
+function elev(x,z){
+return 3.5*Math.sin((x+90)/95)
++2.6*Math.cos((z-20)/75)
++1.8*Math.sin((x+z)/110);
 }
 
-function createLabel(text) {
+function P(x,y,z){
+let c=Math.cos(yaw);
+let s=Math.sin(yaw);
+let rx=x*c-z*s;
+let rz=x*s+z*c;
+let k=sc*zoom;
 
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 96;
-
-  const ctx = canvas.getContext('2d');
-
-  ctx.fillStyle = '#faf9f1';
-
-  ctx.beginPath();
-  ctx.roundRect(5, 5, 502, 86, 16);
-  ctx.fill();
-
-  ctx.fillStyle = '#334b3d';
-  ctx.font = 'bold 38px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, 256, 49);
-
-  const texture = new THREE.CanvasTexture(canvas);
-
-  const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: texture,
-      transparent: true
-    })
-  );
-
-  sprite.scale.set(13, 2.45, 1);
-
-  return sprite;
+return{
+x:W*.49+rx*k,
+y:H*.55+(rz*.48-y*.95)*k
+};
 }
 
-buildings.forEach(createBuilding);
+function polygon(ps,fill,stroke="#9aa798",lw=1){
+ctx.beginPath();
 
-// ---------------------------
-// 運動場
-// ---------------------------
-
-const field = new THREE.Mesh(
-  new THREE.BoxGeometry(40, 0.25, 24),
-  material('#829d86')
-);
-
-field.position.set(-43, -0.5, -37);
-scene.add(field);
-
-// ---------------------------
-// 駐車場
-// ---------------------------
-
-function createParking(x, z) {
-
-  const base = new THREE.Mesh(
-    new THREE.BoxGeometry(25, 0.18, 13),
-    road
-  );
-
-  base.position.set(x, -0.55, z);
-  scene.add(base);
-
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 7; c++) {
-
-      const line = new THREE.Mesh(
-        new THREE.BoxGeometry(0.12, 0.08, 3.2),
-        white
-      );
-
-      line.position.set(
-        x - 10 + c * 3.2,
-        -0.42,
-        z - 4 + r * 4
-      );
-
-      scene.add(line);
-    }
-  }
-}
-
-createParking(48, -42);
-createParking(-47, 42);
-
-// ---------------------------
-// 建物選択
-// ---------------------------
-
-function selectBuilding(name) {
-
-  const data = buildings.find(b => b[0] === name);
-  if (!data) return;
-
-  document.querySelectorAll('.place').forEach(button => {
-    button.classList.toggle(
-      'active',
-      button.dataset.name === name
-    );
-  });
-
-  const detail = document.querySelector('#detail');
-
-  const floorLink = name === '図書メディア館'
-    ? `<a class="floor"
-         href="https://library.kwansei.ac.jp/guide/ksc/"
-         target="_blank">
-         公式フロアガイドを見る ↗
-       </a>`
-    : `<span class="floor disabled">
-         フロアマップ：資料確認中
-       </span>`;
-
-  detail.innerHTML = `
-    <div class="kind">${data[7]}</div>
-    <h3>${data[0]}</h3>
-    <p>${data[1]}</p>
-    <p>建物の詳しい階数・部屋配置は公式資料との照合が必要です。</p>
-    ${floorLink}
-  `;
-}
-
-// ---------------------------
-// 施設一覧
-// ---------------------------
-
-function renderList(query = '') {
-
-  const root = document.querySelector('#places');
-  root.innerHTML = '';
-
-  buildings
-    .filter(b => b[0].toLowerCase().includes(query.toLowerCase()))
-    .forEach(data => {
-
-      const button = document.createElement('button');
-
-      button.className = 'place';
-      button.dataset.name = data[0];
-
-      button.textContent = data[0] + '　→';
-
-      button.onclick = () => {
-        selectBuilding(data[0]);
-      };
-
-      root.appendChild(button);
-    });
-}
-
-renderList();
-
-document.querySelector('#filter').addEventListener(
-  'input',
-  event => renderList(event.target.value)
-);
-
-// ---------------------------
-// 3Dクリック判定
-// ---------------------------
-
-const raycaster = new THREE.Raycaster();
-const mouse = new THREE.Vector2();
-
-canvas.addEventListener('click', event => {
-
-  const rect = canvas.getBoundingClientRect();
-
-  mouse.x =
-    ((event.clientX - rect.left) / rect.width) * 2 - 1;
-
-  mouse.y =
-    -((event.clientY - rect.top) / rect.height) * 2 + 1;
-
-  raycaster.setFromCamera(mouse, camera);
-
-  const hits = raycaster.intersectObjects(buildingObjects);
-
-  if (hits.length > 0) {
-    selectBuilding(hits[0].object.userData.name);
-  }
+ps.forEach((p,i)=>{
+i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);
 });
 
-// ---------------------------
-// 視点切り替え
-// ---------------------------
-
-function changeView(direction) {
-
-  const distance = 145;
-
-  const positions = {
-    N: [0, 95, -distance],
-    S: [0, 95, distance],
-    E: [distance, 95, 0],
-    W: [-distance, 95, 0]
-  };
-
-  camera.position.set(...positions[direction]);
-
-  controls.target.set(0, 3, 0);
-  controls.update();
+ctx.closePath();
+ctx.fillStyle=fill;
+ctx.fill();
+ctx.strokeStyle=stroke;
+ctx.lineWidth=lw;
+ctx.stroke();
 }
 
-document.querySelectorAll('[data-view]').forEach(button => {
-  button.addEventListener('click', () => {
-    changeView(button.dataset.view);
-  });
+function ground(){
+
+polygon([
+P(-245,0,-190),
+P(245,0,-190),
+P(245,0,205),
+P(-245,0,205)
+],"#d7e0d0","#c0cbbb");
+
+for(let i=0;i<5;i++){
+let x=-220+i*90;
+
+polygon([
+P(x,elev(x,-170),-170),
+P(x+80,elev(x+80,-170),-170),
+P(x+80,elev(x+80,170),170),
+P(x,elev(x,170),170)
+],i%2?"#cbd9c4":"#d3dfcb","rgba(110,135,105,.2)",.6);
+}
+
+[
+[[-220,-10],[220,-10]],
+[[-5,-180],[-5,190]],
+[[-190,75],[195,75]]
+].forEach(r=>{
+let a=r[0];
+let b=r[1];
+
+let p=P(a[0],elev(...a)+.5,a[1]);
+let q=P(b[0],elev(...b)+.5,b[1]);
+
+ctx.lineCap="round";
+ctx.strokeStyle="#b9b9ad";
+ctx.lineWidth=15*sc*zoom;
+ctx.beginPath();
+ctx.moveTo(p.x,p.y);
+ctx.lineTo(q.x,q.y);
+ctx.stroke();
+
+ctx.strokeStyle="#eeeee5";
+ctx.lineWidth=1;
+ctx.stroke();
 });
 
-// ---------------------------
-// ズーム・リセット
-// ---------------------------
+polygon([
+P(-225,elev(-225,125)+1,125),
+P(-120,elev(-120,125)+1,125),
+P(-120,elev(-120,183)+1,183),
+P(-225,elev(-225,183)+1,183)
+],"#9dbb91","#789a78");
 
-document.querySelector('#reset').onclick = () => {
-  camera.position.set(90, 90, 105);
-  controls.target.set(0, 3, 0);
-  controls.update();
-};
-
-document.querySelector('#zoomIn').onclick = () => {
-  camera.position.multiplyScalar(0.88);
-  controls.update();
-};
-
-document.querySelector('#zoomOut').onclick = () => {
-  camera.position.multiplyScalar(1.12);
-  controls.update();
-};
-
-// ---------------------------
-// 画面サイズ対応
-// ---------------------------
-
-function resize() {
-
-  const width = stage.clientWidth;
-  const height = stage.clientHeight;
-
-  renderer.setSize(width, height, false);
-
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
+polygon([
+P(155,elev(155,130)+1,130),
+P(227,elev(227,130)+1,130),
+P(227,elev(227,178)+1,178),
+P(155,elev(155,178)+1,178)
+],"#b9bcb5","#969d95");
 }
 
-new ResizeObserver(resize).observe(stage);
-resize();
+function building(b){
 
-// ---------------------------
-// 描画ループ
-// ---------------------------
+let {x,z,w,d,h}=b;
+let y=elev(x,z);
 
-function animate() {
+let p0=P(x,y,z);
+let p1=P(x+w,y,z);
+let p2=P(x+w,y,z+d);
+let p3=P(x,y,z+d);
 
-  requestAnimationFrame(animate);
+let t0=P(x,y+h,z);
+let t1=P(x+w,y+h,z);
+let t2=P(x+w,y+h,z+d);
+let t3=P(x,y+h,z+d);
 
-  controls.update();
-  renderer.render(scene, camera);
+let on=selected===b.id;
+
+polygon(
+[p1,p2,t2,t1],
+on?"#849b87":"#9eaa9d"
+);
+
+polygon(
+[p2,p3,t3,t2],
+on?"#a7b8a6":"#b9c4b8"
+);
+
+polygon(
+[t0,t1,t2,t3],
+on?"#e5c99a":"#d9d8c8",
+on?"#426b4e":"#8e998d",
+on?2:1
+);
+
+const c=P(x+w/2,y+h+2,z+d/2);
+
+ctx.font="12px system-ui";
+ctx.textAlign="center";
+ctx.fillStyle="#31443a";
+ctx.fillText(b.name,c.x,c.y-6);
+
+hits.push({b,pts:[t0,t1,t2,t3]});
 }
 
-animate();
+function render(){
 
+let r=canvas.getBoundingClientRect();
+let dpr=Math.min(devicePixelRatio||1,2);
+
+let cw=Math.max(1,Math.round(r.width*dpr));
+let ch=Math.max(1,Math.round(r.height*dpr));
+
+if(canvas.width!==cw||canvas.height!==ch){
+canvas.width=cw;
+canvas.height=ch;
+}
+
+W=cw;
+H=ch;
+sc=Math.min(W/650,H/520);
+
+ctx.clearRect(0,0,W,H);
+
+let g=ctx.createLinearGradient(0,0,0,H);
+g.addColorStop(0,"#e9ece4");
+g.addColorStop(1,"#dfe6da");
+
+ctx.fillStyle=g;
+ctx.fillRect(0,0,W,H);
+
+hits.length=0;
+ground();
+
+[...B].sort((a,b)=>
+(a.x+a.w/2)*Math.sin(yaw)
++(a.z+a.d/2)*Math.cos(yaw)
+-
+((b.x+b.w/2)*Math.sin(yaw)
++(b.z+b.d/2)*Math.cos(yaw))
+).forEach(building);
+}
+
+function inside(p,ps){
+
+let yes=false;
+
+for(let i=0,j=ps.length-1;i<ps.length;j=i++){
+
+let a=ps[i];
+let b=ps[j];
+
+if(
+(a.y>p.y)!==(b.y>p.y)
+&&
+p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x
+){
+yes=!yes;
+}
+}
+
+return yes;
+}
+
+function select(id){
+
+selected=id;
+
+let b=B.find(v=>v.id===id);
+if(!b)return;
+
+document.getElementById("detail").innerHTML=`
+<div class="detail-name">${b.name}</div>
+<p>${b.desc}</p>
+${b.url?`<p><a href="${b.url}" target="_blank" rel="noopener">大学公式サイト・施設案内 ↗</a></p>`:""}
+<p class="note">※建物の位置・形状・高さは説明用の概略表現です。未確認のフロア図面は掲載していません。</p>
+`;
+
+document.querySelectorAll(".building-list button").forEach(el=>{
+el.classList.toggle("active",el.dataset.id===id);
+});
+
+render();
+}
+
+function populate(q=""){
+
+let box=document.getElementById("buildingList");
+box.innerHTML="";
+
+B.filter(b=>b.name.toLowerCase().includes(q.toLowerCase()))
+.forEach(b=>{
+
+let bt=document.createElement("button");
+bt.textContent="▢ "+b.name;
+bt.dataset.id=b.id;
+bt.onclick=()=>select(b.id);
+
+box.appendChild(bt);
+});
+}
+
+canvas.addEventListener("pointerdown",e=>{
+canvas.setPointerCapture(e.pointerId);
+drag={
+x:e.clientX,
+y:e.clientY,
+yaw
+};
+});
+
+canvas.addEventListener("pointermove",e=>{
+if(drag){
+yaw=drag.yaw+(e.clientX-drag.x)*.008;
+render();
+}
+});
+
+canvas.addEventListener("pointerup",e=>{
+
+if(!drag)return;
+
+let moved=Math.hypot(
+e.clientX-drag.x,
+e.clientY-drag.y
+);
+
+drag=null;
+
+if(moved<5){
+
+let r=canvas.getBoundingClientRect();
+
+let p={
+x:(e.clientX-r.left)*canvas.width/r.width,
+y:(e.clientY-r.top)*canvas.height/r.height
+};
+
+for(let i=hits.length-1;i>=0;i--){
+if(inside(p,hits[i].pts)){
+select(hits[i].b.id);
+break;
+}
+}
+}
+});
+
+canvas.addEventListener("wheel",e=>{
+e.preventDefault();
+
+zoom=Math.max(
+.55,
+Math.min(2.1,zoom*(e.deltaY<0?1.08:.92))
+);
+
+render();
+},{passive:false});
+
+document.getElementById("reset").onclick=()=>{
+yaw=-.68;
+zoom=1;
+render();
+};
+
+document.getElementById("zoomIn").onclick=()=>{
+zoom=Math.min(2.1,zoom*1.15);
+render();
+};
+
+document.getElementById("zoomOut").onclick=()=>{
+zoom=Math.max(.55,zoom/1.15);
+render();
+};
+
+document.getElementById("north").onclick=()=>{
+yaw=0;
+render();
+};
+
+document.getElementById("search").addEventListener("input",e=>{
+populate(e.target.value);
+});
+
+window.addEventListener("resize",render);
+
+populate();
+render();
+
+})();
 </script>
-
 </body>
 </html>
