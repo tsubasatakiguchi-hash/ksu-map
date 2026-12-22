@@ -3,21 +3,21 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>関西学院大学 神戸三田キャンパス 3Dマップ</title>
 
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;
- font-family:system-ui,"Yu Gothic",sans-serif;
- background:#f3f4ed;
+ background:#e9ece5;
  color:#29372e;
+ font-family:system-ui,"Yu Gothic",sans-serif;
 }
 .app{
  height:100vh;
  display:grid;
- grid-template-columns:minmax(0,1fr) 300px;
+ grid-template-columns:minmax(0,1fr) 290px;
  gap:12px;
  padding:12px;
 }
@@ -25,8 +25,8 @@ body{
  position:relative;
  overflow:hidden;
  border-radius:18px;
- border:1px solid #d5dccf;
- background:#e5e9df;
+ border:1px solid #cbd4c7;
+ background:#dce4d8;
 }
 canvas{
  width:100%;
@@ -37,63 +37,47 @@ canvas{
 }
 .top{
  position:absolute;
- top:12px;
- left:12px;
+ top:13px;
+ left:13px;
  display:flex;
- gap:7px;
+ gap:8px;
  flex-wrap:wrap;
+ pointer-events:none;
 }
 .pill{
  background:#fffef0ed;
  border:1px solid #d7ddcf;
- border-radius:30px;
+ border-radius:25px;
  padding:9px 13px;
  font-size:12px;
 }
 .controls{
  position:absolute;
- top:12px;
- right:12px;
+ right:13px;
+ top:13px;
  display:grid;
  grid-template-columns:1fr 1fr;
  gap:5px;
 }
 button{
- background:#fffef4;
- border:1px solid #d7ddcf;
+ background:#fffef5;
+ border:1px solid #cbd4c7;
  border-radius:9px;
  padding:9px 11px;
  color:#29372e;
  font:inherit;
  cursor:pointer;
 }
-button:hover{background:#e9f0e5}
-.controls button{
- font-size:12px;
- min-width:85px;
-}
+button:hover{background:#e8f0e5}
+.controls button{font-size:12px}
 .controls button.active{
- background:#dce9d9;
- border-color:#78947d;
+ background:#d6e6d4;
+ border-color:#719276;
  font-weight:bold;
-}
-.upload{
- position:absolute;
- left:12px;
- bottom:12px;
- background:#fffef5;
- border:1px solid #d7ddcf;
- border-radius:10px;
- padding:9px 12px;
- font-size:12px;
-}
-.upload input{
- max-width:170px;
- font-size:11px;
 }
 .compass{
  position:absolute;
- right:15px;
+ left:15px;
  bottom:15px;
  width:48px;
  height:48px;
@@ -102,6 +86,17 @@ button:hover{background:#e9f0e5}
  display:grid;
  place-items:center;
  font-size:13px;
+}
+.legend{
+ position:absolute;
+ right:14px;
+ bottom:14px;
+ background:#fffef0ed;
+ border:1px solid #d7ddcf;
+ border-radius:12px;
+ padding:10px 13px;
+ font-size:11px;
+ line-height:1.8;
 }
 .side{
  display:flex;
@@ -116,38 +111,28 @@ button:hover{background:#e9f0e5}
  padding:15px;
  overflow:auto;
 }
-h1{
- font-size:17px;
- margin:0 0 8px;
-}
+h1{font-size:17px;margin:0 0 8px}
+h2{font-size:16px;margin:0 0 8px}
 .sub{
  color:#68756c;
  font-size:12px;
- line-height:1.7;
+ line-height:1.8;
 }
-.list{
- display:grid;
- gap:5px;
- margin-top:12px;
-}
-.list button{
- text-align:left;
- font-size:12px;
-}
+.list{display:grid;gap:5px;margin-top:12px}
+.list button{text-align:left;font-size:12px}
 .list button.active{
  background:#e1ecdf;
  border-color:#78947d;
 }
-.detail{
- flex:1;
-}
-.detail h2{
- font-size:17px;
-}
+.detail{flex:1}
 .detail p{
  font-size:13px;
  line-height:1.8;
  color:#59665d;
+}
+.note{
+ color:#899188!important;
+ font-size:11px!important;
 }
 @media(max-width:800px){
  body{overflow:auto}
@@ -156,11 +141,8 @@ h1{
   min-height:100vh;
   grid-template-columns:1fr;
  }
- .stage{
-  height:65vh;
-  min-height:420px;
- }
- .detail{min-height:180px}
+ .stage{height:65vh;min-height:420px}
+ .detail{min-height:170px}
 }
 </style>
 </head>
@@ -169,8 +151,7 @@ h1{
 <div class="app">
 
 <main class="stage">
-
-<canvas id="map"></canvas>
+<canvas id="campus"></canvas>
 
 <div class="top">
  <div class="pill">KSC / SANDA, HYOGO</div>
@@ -187,105 +168,133 @@ h1{
  <button id="minus">－ 縮小</button>
 </div>
 
-<div class="upload">
- 地図画像：
- <input type="file" id="imageFile" accept="image/*">
-</div>
-
 <div class="compass">N ↑</div>
 
+<div class="legend">
+ 🏢 校舎<br>
+ 🟩 高台・緑地<br>
+ ▤ 階段<br>
+ ▰ 駐車場・駐輪場
+</div>
 </main>
 
 <aside class="side">
-
 <section class="panel">
-<h1>神戸三田キャンパス</h1>
+<h1>関西学院大学<br>神戸三田キャンパス</h1>
 <p class="sub">
-航空写真を土台に、建物の立体モデルを重ねて表示します。
-画像を読み込んでから建物を選択してください。
+高台にある校舎エリアと、駐車場・駐輪場へ続く長い階段を表現した立体マップです。
 </p>
-
 <div class="list" id="buildingList"></div>
 </section>
 
 <section class="panel detail" id="detail">
 <h2>キャンパス案内</h2>
-<p>
-地図画像を読み込み、建物を選択すると施設情報が表示されます。
-</p>
+<p>建物をクリックすると施設情報が表示されます。</p>
 </section>
-
 </aside>
+
 </div>
 
 <script>
 (()=>{
 "use strict";
 
-const canvas=document.getElementById("map");
+const canvas=document.getElementById("campus");
 const ctx=canvas.getContext("2d");
 
-const detail=document.getElementById("detail");
-const list=document.getElementById("buildingList");
-
-let mapImage=null;
-let yaw=-0.45;
+let W=1,H=1;
+let scale=1;
+let yaw=-0.65;
 let zoom=1;
-let W=1,H=1,scale=1;
 let drag=null;
 let selected=null;
 
-let imageWidth=447;
-let imageHeight=675;
+const hits=[];
+
+// --------------------------------------------------
+// 建物の配置
+// x：東西方向、z：南北方向
+// h：建物の高さ
+// --------------------------------------------------
 
 const buildings=[
 {
-id:1,
-name:"北側校舎群",
-x:145,z:75,w:125,d:75,h:28,
-description:"航空写真の北側に見える校舎群です。建物の位置・形状は概略モデルです。"
+id:1,name:"Ⅰ号館",
+x:-105,z:-90,w:65,d:43,h:30,
+desc:"校舎エリアの建物を表したモデルです。"
 },
 {
-id:2,
-name:"北側中央校舎",
-x:205,z:175,w:80,d:65,h:35,
-description:"北側中央に見える校舎を立体化したものです。"
+id:2,name:"Ⅱ号館",
+x:-20,z:-100,w:70,d:45,h:35,
+desc:"校舎エリアの建物を表したモデルです。"
 },
 {
-id:3,
-name:"中央校舎群",
-x:185,z:260,w:85,d:55,h:24,
-description:"キャンパス中央付近の校舎群です。"
+id:3,name:"Ⅲ号館",
+x:75,z:-75,w:65,d:45,h:26,
+desc:"校舎エリアの建物を表したモデルです。"
 },
 {
-id:4,
-name:"西側校舎",
-x:95,z:335,w:75,d:50,h:25,
-description:"航空写真の西側に見える建物です。"
+id:4,name:"Ⅳ号館",
+x:-105,z:-15,w:65,d:42,h:25,
+desc:"校舎エリアの建物を表したモデルです。"
 },
 {
-id:5,
-name:"南側中央校舎",
-x:170,z:445,w:85,d:55,h:30,
-description:"キャンパス南側の校舎群を表しています。"
+id:5,name:"Ⅴ号館",
+x:-15,z:-15,w:75,d:45,h:30,
+desc:"校舎エリアの建物を表したモデルです。"
 },
 {
-id:6,
-name:"南西側校舎",
-x:75,z:535,w:70,d:45,h:22,
-description:"航空写真の南西側に見える建物です。"
+id:6,name:"Ⅵ号館",
+x:85,z:5,w:65,d:45,h:28,
+desc:"校舎エリアの建物を表したモデルです。"
 },
 {
-id:7,
-name:"南側施設",
-x:235,z:545,w:65,d:45,h:18,
-description:"南側の施設を表した概略モデルです。"
+id:7,name:"アカデミック・コモンズ",
+x:-45,z:65,w:90,d:48,h:24,
+desc:"学生の学習や交流を支える施設を表したモデルです。"
+},
+{
+id:8,name:"図書館・メディア館",
+x:75,z:75,w:75,d:48,h:32,
+desc:"図書館・メディア関連施設を表したモデルです。"
+},
+{
+id:9,name:"体育施設",
+x:-145,z:90,w:65,d:48,h:19,
+desc:"体育施設エリアを表したモデルです。"
 }
 ];
 
-const hits=[];
+// --------------------------------------------------
+// 地形の高さ
+// 校舎エリアは高く、南側へ行くほど低くする
+// --------------------------------------------------
 
-// 地図座標を3D座標に変換
+function terrain(x,z){
+
+ let h=0;
+
+ // 校舎エリアの高台
+ if(z<125)h=25;
+
+ // 高台から南側へ向かう斜面
+ if(z>=125&&z<205){
+  h=25-(z-125)*0.28;
+ }
+
+ // 南側の低地
+ if(z>=205)h=2;
+
+ // わずかな地形の起伏
+ h+=1.2*Math.sin(x/95)*Math.cos(z/100);
+
+ return h;
+}
+
+// --------------------------------------------------
+// 3D座標から画面座標へ
+// --------------------------------------------------
+
 function P(x,y,z){
 
  const c=Math.cos(yaw);
@@ -296,21 +305,15 @@ function P(x,y,z){
 
  return{
   x:W/2+rx*scale*zoom,
-  y:H/2+(rz*0.48-y*0.85)*scale*zoom
+  y:H*.53+(rz*.48-y*.85)*scale*zoom
  };
 }
 
-// 画像座標を3D座標へ
-function Q(px,pz,y=0){
- return P(
-  px-imageWidth/2,
-  y,
-  pz-imageHeight/2
- );
-}
+// --------------------------------------------------
+// 多角形描画
+// --------------------------------------------------
 
-// 多角形
-function polygon(points,color,stroke="#888f83"){
+function poly(points,color,stroke="#899789"){
 
  ctx.beginPath();
 
@@ -328,101 +331,144 @@ function polygon(points,color,stroke="#888f83"){
  ctx.stroke();
 }
 
-// 画像を三角形に分割して地面へ貼る
-function drawTriangle(img,src,dst){
+// --------------------------------------------------
+// 地面
+// --------------------------------------------------
 
- const [a,b,c]=src;
- const [A,B,C]=dst;
+function drawGround(){
 
- const det=
- (a.x*(b.y-c.y)+b.x*(c.y-a.y)+c.x*(a.y-b.y));
+ // 周囲の地面
+ poly([
+  P(-260,0,-230),
+  P(260,0,-230),
+  P(260,0,280),
+  P(-260,0,280)
+ ],"#b9c9b1","#91a28c");
 
- if(Math.abs(det)<0.001)return;
+ // 校舎エリアの高台
+ poly([
+  P(-190,terrain(-190,-150),-150),
+  P(190,terrain(190,-150),-150),
+  P(190,terrain(190,125),125),
+  P(-190,terrain(-190,125),125)
+ ],"#c5d6bb","#91a58b");
 
- const m11=
- (A.x*(b.y-c.y)+B.x*(c.y-a.y)+C.x*(a.y-b.y))/det;
+ // 高台の緑地
+ poly([
+  P(-185,terrain(-185,-140)+.3,-140),
+  P(185,terrain(185,-140)+.3,-140),
+  P(185,terrain(185,115)+.3,115),
+  P(-185,terrain(-185,115)+.3,115)
+ ],"#b8cdb0","#8fa88a");
 
- const m12=
- (A.x*(c.x-b.x)+B.x*(a.x-c.x)+C.x*(b.x-a.x))/det;
+ // 南側の低地
+ poly([
+  P(-260,terrain(-260,205),205),
+  P(260,terrain(260,205),205),
+  P(260,terrain(260,280),280),
+  P(-260,terrain(-260,280),280)
+ ],"#a9bd9e","#81947a");
 
- const m21=
- (A.y*(b.y-c.y)+B.y*(c.y-a.y)+C.y*(a.y-b.y))/det;
+ // 斜面の帯
+ poly([
+  P(-240,terrain(-240,125),125),
+  P(240,terrain(240,125),125),
+  P(240,terrain(240,205),205),
+  P(-240,terrain(-240,205),205)
+ ],"#a9c19f","#829a7b");
 
- const m22=
- (A.y*(c.x-b.x)+B.y*(a.x-c.x)+C.y*(b.x-a.x))/det;
+ // 校舎エリアの道路
+ drawRoad(-190,25,190,25,terrain(0,25)+1,9);
+ drawRoad(0,-145,0,115,terrain(0,0)+1,8);
+ drawRoad(-155,-115,155,-115,terrain(0,-115)+1,8);
 
- const dx=
- (A.x*(b.x*c.y-c.x*b.y)
- +B.x*(c.x*a.y-a.x*c.y)
- +C.x*(a.x*b.y-b.x*a.y))/det;
-
- const dy=
- (A.y*(b.x*c.y-c.x*b.y)
- +B.y*(c.x*a.y-a.x*c.y)
- +C.y*(a.x*b.y-b.x*a.y))/det;
-
- ctx.save();
-
- ctx.beginPath();
- ctx.moveTo(A.x,A.y);
- ctx.lineTo(B.x,B.y);
- ctx.lineTo(C.x,C.y);
- ctx.closePath();
- ctx.clip();
-
- ctx.transform(m11,m21,m12,m22,dx,dy);
- ctx.drawImage(img,0,0);
-
- ctx.restore();
+ // 斜面の道路
+ drawRoad(-190,160,-115,240,10,8);
+ drawRoad(190,155,120,240,10,8);
 }
 
-// 航空写真を地面に描画
-function drawMap(){
+// --------------------------------------------------
+// 道路
+// --------------------------------------------------
 
- if(!mapImage){
+function drawRoad(x1,z1,x2,z2,y,width){
 
-  ctx.fillStyle="#e4e9df";
-  ctx.fillRect(0,0,W,H);
+ const dx=x2-x1;
+ const dz=z2-z1;
+ const len=Math.sqrt(dx*dx+dz*dz);
 
-  ctx.fillStyle="#536257";
-  ctx.font="17px sans-serif";
-  ctx.textAlign="center";
-  ctx.fillText("下の「地図画像」から航空写真を読み込んでください",W/2,H/2);
+ const nx=-dz/len*width/2;
+ const nz=dx/len*width/2;
 
-  return;
+ poly([
+  P(x1+nx,y,z1+nz),
+  P(x2+nx,y,z2+nz),
+  P(x2-nx,y,z2-nz),
+  P(x1-nx,y,z1-nz)
+ ],"#aaa99d","#858b80");
+}
+
+// --------------------------------------------------
+// 階段
+// 斜面を下る長い階段を一段ずつ描画
+// --------------------------------------------------
+
+function drawStairs(x1,z1,x2,z2,topY,bottomY,count,width){
+
+ const dx=(x2-x1)/count;
+ const dz=(z2-z1)/count;
+ const dy=(bottomY-topY)/count;
+
+ const length=Math.sqrt(dx*dx+dz*dz);
+ const nx=-dz/length*width/2;
+ const nz=dx/length*width/2;
+
+ for(let i=0;i<count;i++){
+
+  const xa=x1+dx*i;
+  const za=z1+dz*i;
+  const xb=x1+dx*(i+1);
+  const zb=z1+dz*(i+1);
+
+  const ya=topY+dy*i;
+  const yb=topY+dy*(i+1);
+
+  // 踏み面
+  poly([
+   P(xa+nx,ya,za+nz),
+   P(xb+nx,yb,zb+nz),
+   P(xb-nx,yb,zb-nz),
+   P(xa-nx,ya,za-nz)
+  ],"#d1d0c3","#888b80");
+
+  // 階段の立ち上がり
+  poly([
+   P(xb+nx,yb,zb+nz),
+   P(xb-nx,yb,zb-nz),
+   P(xb-nx,ya,zb-nz),
+   P(xb+nx,ya,zb+nz)
+  ],"#99998e","#777b71");
+
+  // 踏み面の境界
+  const p=P(xb+nx,yb,zb+nz);
+  const q=P(xb-nx,yb,zb-nz);
+
+  ctx.strokeStyle="#777b71";
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(p.x,p.y);
+  ctx.lineTo(q.x,q.y);
+  ctx.stroke();
  }
-
- const w=imageWidth;
- const h=imageHeight;
-
- const p1=Q(0,0);
- const p2=Q(w,0);
- const p3=Q(w,h);
- const p4=Q(0,h);
-
- drawTriangle(
-  mapImage,
-  [
-   {x:0,y:0},
-   {x:w,y:0},
-   {x:w,y:h}
-  ],
-  [p1,p2,p3]
- );
-
- drawTriangle(
-  mapImage,
-  [
-   {x:0,y:0},
-   {x:w,y:h},
-   {x:0,y:h}
-  ],
-  [p1,p3,p4]
- );
 }
 
-// 建物の立体描画
+// --------------------------------------------------
+// 立方体の建物
+// --------------------------------------------------
+
 function drawBuilding(b){
+
+ const y=terrain(b.x+b.w/2,b.z+b.d/2);
 
  const x=b.x;
  const z=b.z;
@@ -430,57 +476,94 @@ function drawBuilding(b){
  const d=b.d;
  const h=b.h;
 
- const y=0;
+ const p0=P(x,y,z);
+ const p1=P(x+w,y,z);
+ const p2=P(x+w,y,z+d);
+ const p3=P(x,y,z+d);
 
- const p0=Q(x,z,y);
- const p1=Q(x+w,z,y);
- const p2=Q(x+w,z+d,y);
- const p3=Q(x,z+d,y);
-
- const t0=Q(x,z,y+h);
- const t1=Q(x+w,z,y+h);
- const t2=Q(x+w,z+d,y+h);
- const t3=Q(x,z+d,y+h);
+ const t0=P(x,y+h,z);
+ const t1=P(x+w,y+h,z);
+ const t2=P(x+w,y+h,z+d);
+ const t3=P(x,y+h,z+d);
 
  const active=selected===b.id;
 
  // 側面
- polygon(
+ poly(
   [p1,p2,t2,t1],
-  active?"#a5b98d":"#a8a99a"
+  active?"#77977d":"#9ba99b"
  );
 
- polygon(
+ poly(
   [p2,p3,t3,t2],
-  active?"#879c7c":"#929b8b"
+  active?"#91ad91":"#b5c0b3"
  );
 
  // 屋根
- polygon(
+ poly(
   [t0,t1,t2,t3],
-  active?"#f0c477":"#c7bda5",
-  "#667668"
+  active?"#e5c88e":"#d1cdbb",
+  active?"#416c4c":"#7c897b"
  );
 
  // 建物名
- const center=Q(x+w/2,z+d/2,h+3);
+ const center=P(x+w/2,y+h+2,z+d/2);
 
  ctx.fillStyle="#26382c";
  ctx.font="12px sans-serif";
  ctx.textAlign="center";
- ctx.fillText(b.name,center.x,center.y-8);
+ ctx.fillText(b.name,center.x,center.y-7);
 
  hits.push({
-  building:b,
+  b,
   points:[t0,t1,t2,t3]
  });
 }
 
-// 描画
+// --------------------------------------------------
+// 駐車場・駐輪場
+// --------------------------------------------------
+
+function drawParking(x,z,w,d,y,label){
+
+ poly([
+  P(x,y,z),
+  P(x+w,y,z),
+  P(x+w,y,z+d),
+  P(x,y,z+d)
+ ],"#aeb3aa","#7f8b7d");
+
+ // 駐車区画の線
+ for(let i=1;i<6;i++){
+
+  const xx=x+w*i/6;
+  const a=P(xx,y+.5,z);
+  const b=P(xx,y+.5,z+d);
+
+  ctx.strokeStyle="#e7e9df";
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(a.x,a.y);
+  ctx.lineTo(b.x,b.y);
+  ctx.stroke();
+ }
+
+ const c=P(x+w/2,y+2,z+d/2);
+
+ ctx.fillStyle="#334239";
+ ctx.font="13px sans-serif";
+ ctx.textAlign="center";
+ ctx.fillText(label,c.x,c.y);
+}
+
+// --------------------------------------------------
+// 全体描画
+// --------------------------------------------------
+
 function render(){
 
  const rect=canvas.getBoundingClientRect();
- const dpr=Math.min(devicePixelRatio||1,2);
+ const dpr=Math.min(window.devicePixelRatio||1,2);
 
  const cw=Math.max(1,Math.round(rect.width*dpr));
  const ch=Math.max(1,Math.round(rect.height*dpr));
@@ -493,29 +576,68 @@ function render(){
  W=cw;
  H=ch;
 
- scale=Math.min(
-  W/(imageWidth*1.25),
-  H/(imageHeight*1.25)
- );
+ scale=Math.min(W/650,H/650);
 
  ctx.clearRect(0,0,W,H);
 
- drawMap();
+ const grad=ctx.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,"#e7ece4");
+ grad.addColorStop(1,"#d5dfd1");
+
+ ctx.fillStyle=grad;
+ ctx.fillRect(0,0,W,H);
 
  hits.length=0;
 
- // 奥側から順番に建物を描画
- const ordered=[...buildings].sort((a,b)=>{
-  const za=a.z+a.d/2;
-  const zb=b.z+b.d/2;
-  return zb-za;
- });
+ drawGround();
 
- ordered.forEach(drawBuilding);
+ // 駐車場へ続く階段
+ drawStairs(
+  -165,135,
+  -205,255,
+  25,2,
+  30,19
+ );
+
+ // 駐輪場へ続く階段
+ drawStairs(
+  155,130,
+  205,255,
+  25,2,
+  32,17
+ );
+
+ // 駐車場
+ drawParking(-250,255,105,65,2,"駐車場");
+
+ // 駐輪場
+ drawParking(160,255,100,55,2,"駐輪場");
+
+ // 建物を奥から描画
+ [...buildings]
+ .sort((a,b)=>b.z-a.z)
+ .forEach(drawBuilding);
+
+ // 階段の案内
+ drawLabel(-205,200,27,"駐車場への階段");
+ drawLabel(205,195,27,"駐輪場への階段");
 }
 
-// クリック判定
-function inside(point,points){
+function drawLabel(x,z,y,text){
+
+ const p=P(x,y,z);
+
+ ctx.fillStyle="#344b39";
+ ctx.font="12px sans-serif";
+ ctx.textAlign="center";
+ ctx.fillText(text,p.x,p.y);
+}
+
+// --------------------------------------------------
+// 建物のクリック判定
+// --------------------------------------------------
+
+function inside(p,points){
 
  let result=false;
 
@@ -525,10 +647,9 @@ function inside(point,points){
   const b=points[j];
 
   if(
-   (a.y>point.y)!==(b.y>point.y)
+   (a.y>p.y)!==(b.y>p.y)
    &&
-   point.x<
-   (b.x-a.x)*(point.y-a.y)/(b.y-a.y)+a.x
+   p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x
   ){
    result=!result;
   }
@@ -537,7 +658,6 @@ function inside(point,points){
  return result;
 }
 
-// 建物選択
 function selectBuilding(id){
 
  selected=id;
@@ -545,11 +665,11 @@ function selectBuilding(id){
  const b=buildings.find(x=>x.id===id);
  if(!b)return;
 
- detail.innerHTML=`
+ document.getElementById("detail").innerHTML=`
  <h2>${b.name}</h2>
- <p>${b.description}</p>
- <p style="font-size:11px;color:#899188">
- ※建物の位置・高さ・形状は概略モデルです。
+ <p>${b.desc}</p>
+ <p class="note">
+ ※建物の形状・配置・高さは概略モデルです。
  </p>
  `;
 
@@ -563,27 +683,31 @@ function selectBuilding(id){
  render();
 }
 
+// --------------------------------------------------
 // 施設一覧
+// --------------------------------------------------
+
 function createList(){
 
+ const list=document.getElementById("buildingList");
  list.innerHTML="";
 
  buildings.forEach(b=>{
 
   const button=document.createElement("button");
-
   button.textContent="▢ "+b.name;
   button.dataset.id=b.id;
 
-  button.onclick=()=>{
-   selectBuilding(b.id);
-  };
+  button.onclick=()=>selectBuilding(b.id);
 
   list.appendChild(button);
  });
 }
 
-// ドラッグ操作
+// --------------------------------------------------
+// ドラッグ回転
+// --------------------------------------------------
+
 canvas.addEventListener("pointerdown",e=>{
 
  canvas.setPointerCapture(e.pointerId);
@@ -591,7 +715,7 @@ canvas.addEventListener("pointerdown",e=>{
  drag={
   x:e.clientX,
   y:e.clientY,
-  yaw:yaw
+  yaw
  };
 });
 
@@ -599,7 +723,7 @@ canvas.addEventListener("pointermove",e=>{
 
  if(!drag)return;
 
- yaw=drag.yaw+(e.clientX-drag.x)*0.008;
+ yaw=drag.yaw+(e.clientX-drag.x)*.008;
 
  render();
 });
@@ -619,35 +743,41 @@ canvas.addEventListener("pointerup",e=>{
 
  const rect=canvas.getBoundingClientRect();
 
- const point={
+ const p={
   x:(e.clientX-rect.left)*canvas.width/rect.width,
   y:(e.clientY-rect.top)*canvas.height/rect.height
  };
 
  for(let i=hits.length-1;i>=0;i--){
 
-  if(inside(point,hits[i].points)){
-   selectBuilding(hits[i].building.id);
+  if(inside(p,hits[i].points)){
+   selectBuilding(hits[i].b.id);
    break;
   }
  }
 });
 
+// --------------------------------------------------
 // ズーム
+// --------------------------------------------------
+
 canvas.addEventListener("wheel",e=>{
 
  e.preventDefault();
 
  zoom=Math.max(
-  0.5,
-  Math.min(2.5,zoom*(e.deltaY<0?1.1:0.9))
+  .5,
+  Math.min(2.5,zoom*(e.deltaY<0?1.1:.9))
  );
 
  render();
 
 },{passive:false});
 
+// --------------------------------------------------
 // 視点変更
+// --------------------------------------------------
+
 function setView(angle,id){
 
  yaw=angle;
@@ -662,7 +792,7 @@ function setView(angle,id){
 
 document.getElementById("reset").onclick=()=>{
  zoom=1;
- setView(-0.45,"reset");
+ setView(-.65,"reset");
 };
 
 document.getElementById("north").onclick=()=>{
@@ -687,48 +817,9 @@ document.getElementById("plus").onclick=()=>{
 };
 
 document.getElementById("minus").onclick=()=>{
- zoom=Math.max(0.5,zoom/1.15);
+ zoom=Math.max(.5,zoom/1.15);
  render();
 };
-
-// 地図画像の読み込み
-document.getElementById("imageFile").addEventListener("change",e=>{
-
- const file=e.target.files[0];
- if(!file)return;
-
- const reader=new FileReader();
-
- reader.onload=event=>{
-
-  const img=new Image();
-
-  img.onload=()=>{
-
-   mapImage=img;
-
-   imageWidth=img.width;
-   imageHeight=img.height;
-
-   // 建物の配置は元画像のサイズに合わせて拡大・縮小
-   const sx=imageWidth/447;
-   const sz=imageHeight/675;
-
-   buildings.forEach(b=>{
-    b.x*=sx;
-    b.z*=sz;
-    b.w*=sx;
-    b.d*=sz;
-   });
-
-   render();
-  };
-
-  img.src=event.target.result;
- };
-
- reader.readAsDataURL(file);
-});
 
 window.addEventListener("resize",render);
 
