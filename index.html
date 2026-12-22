@@ -1,75 +1,242 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>関西学院大学 神戸三田キャンパス 立体マップ</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>関西学院大学 神戸三田キャンパス 3Dマップ</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f5ee;color:#29372e;font-family:system-ui,"Yu Gothic",sans-serif}
-.app{height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;padding:12px}
-.stage{position:relative;overflow:hidden;border:1px solid #d7ddcf;border-radius:20px;background:#e6ebe2}
-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-.pill,.help,.legend,.compass{position:absolute;background:#fffef0e8;border:1px solid #d7ddcf;color:#56645a;font-size:12px}
-.pill{top:14px;left:14px;border-radius:30px;padding:10px 14px}
-.help{top:14px;left:180px;border-radius:30px;padding:10px 14px}
-.legend{bottom:14px;right:14px;border-radius:12px;padding:10px 14px;line-height:1.8}
-.compass{bottom:14px;left:14px;border-radius:50%;width:58px;height:58px;display:grid;place-items:center}
-.controls{position:absolute;right:14px;top:14px;display:grid;gap:6px}
-button{background:#fffef4;border:1px solid #d7ddcf;border-radius:10px;padding:9px 12px;color:#29372e;font:inherit;cursor:pointer}
-button:hover{background:#edf2e8}
-.controls button{min-width:96px;font-size:12px}
-.side{display:flex;flex-direction:column;gap:10px;min-height:0}
-.panel{background:#fffef9;border:1px solid #d7ddcf;border-radius:16px;padding:15px;overflow:auto}
-h1{font-size:17px;margin:0 0 7px;line-height:1.45}
-.sub{font-size:12px;line-height:1.7;color:#69756c;margin:0}
-.search{width:100%;padding:9px;border:1px solid #d7ddcf;border-radius:9px;margin:10px 0;font:inherit}
-.building-list{display:grid;gap:5px}
-.building-list button{text-align:left;font-size:12px}
-.building-list button.active{background:#e5eee3;border-color:#78947d}
-.detail{flex:1}
-.detail-name{font-weight:700;font-size:17px}
-.detail p{font-size:13px;line-height:1.8;color:#56645a}
-.detail a{color:#315c46}
-.note{font-size:11px!important;color:#7b857c!important}
+body{
+ margin:0;
+ background:#f4f5ee;
+ color:#29372e;
+ font-family:system-ui,"Yu Gothic",sans-serif;
+}
+.app{
+ height:100vh;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 310px;
+ gap:12px;
+ padding:12px;
+}
+.stage{
+ position:relative;
+ overflow:hidden;
+ border:1px solid #d7ddcf;
+ border-radius:20px;
+ background:#e6ebe2;
+}
+canvas{
+ width:100%;
+ height:100%;
+ display:block;
+ touch-action:none;
+ cursor:grab;
+}
+.pill,.help,.legend,.compass{
+ position:absolute;
+ background:#fffef0e8;
+ border:1px solid #d7ddcf;
+ color:#56645a;
+ font-size:12px;
+}
+.pill{
+ top:14px;
+ left:14px;
+ border-radius:30px;
+ padding:10px 14px;
+}
+.help{
+ top:14px;
+ left:180px;
+ border-radius:30px;
+ padding:10px 14px;
+}
+.legend{
+ bottom:14px;
+ right:14px;
+ border-radius:12px;
+ padding:10px 14px;
+ line-height:1.8;
+}
+.compass{
+ bottom:14px;
+ left:14px;
+ border-radius:50%;
+ width:58px;
+ height:58px;
+ display:grid;
+ place-items:center;
+}
+.controls{
+ position:absolute;
+ right:14px;
+ top:14px;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:6px;
+}
+button{
+ background:#fffef4;
+ border:1px solid #d7ddcf;
+ border-radius:10px;
+ padding:9px 12px;
+ color:#29372e;
+ font:inherit;
+ cursor:pointer;
+}
+button:hover{
+ background:#edf2e8;
+}
+.controls button{
+ min-width:95px;
+ font-size:12px;
+}
+.controls button.active{
+ background:#dce9d9;
+ border-color:#78947d;
+ font-weight:bold;
+}
+.side{
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+ min-height:0;
+}
+.panel{
+ background:#fffef9;
+ border:1px solid #d7ddcf;
+ border-radius:16px;
+ padding:15px;
+ overflow:auto;
+}
+h1{
+ font-size:17px;
+ margin:0 0 7px;
+ line-height:1.45;
+}
+.sub{
+ font-size:12px;
+ line-height:1.7;
+ color:#69756c;
+ margin:0;
+}
+.search{
+ width:100%;
+ padding:9px;
+ border:1px solid #d7ddcf;
+ border-radius:9px;
+ margin:10px 0;
+ font:inherit;
+}
+.building-list{
+ display:grid;
+ gap:5px;
+}
+.building-list button{
+ text-align:left;
+ font-size:12px;
+}
+.building-list button.active{
+ background:#e5eee3;
+ border-color:#78947d;
+}
+.detail{
+ flex:1;
+}
+.detail-name{
+ font-weight:700;
+ font-size:17px;
+}
+.detail p{
+ font-size:13px;
+ line-height:1.8;
+ color:#56645a;
+}
+.detail a{
+ color:#315c46;
+}
+.note{
+ font-size:11px!important;
+ color:#7b857c!important;
+}
+
 @media(max-width:800px){
-body{overflow:auto}
-.app{height:auto;min-height:100vh;grid-template-columns:1fr}
-.stage{height:62vh;min-height:400px}
-.help{display:none}
-.detail{min-height:190px}
+ body{overflow:auto}
+ .app{
+  height:auto;
+  min-height:100vh;
+  grid-template-columns:1fr;
+ }
+ .stage{
+  height:62vh;
+  min-height:400px;
+ }
+ .help{display:none}
+ .detail{min-height:190px}
 }
 </style>
 </head>
+
 <body>
+
 <div class="app">
+
 <main class="stage">
+
 <canvas id="campus"></canvas>
+
 <div class="pill">KSC / SANDA, HYOGO</div>
-<div class="help">ドラッグ：回転　ホイール：ズーム　建物をクリック：詳細</div>
+
+<div class="help">
+ドラッグ：回転　ホイール：ズーム
+</div>
+
 <div class="controls">
 <button id="reset">↺ 初期視点</button>
+<button id="north">↑ 北向き</button>
+<button id="east">→ 東向き</button>
+<button id="south">↓ 南向き</button>
+<button id="west">← 西向き</button>
 <button id="zoomIn">＋ 拡大</button>
 <button id="zoomOut">－ 縮小</button>
-<button id="north">北向き</button>
 </div>
+
 <div class="compass">N ↑</div>
-<div class="legend">🏢 校舎・施設<br>🌳 緑地・芝生<br>▰ 道路・駐車場</div>
+
+<div class="legend">
+🏢 校舎・施設<br>
+🌳 緑地・芝生<br>
+▰ 道路・駐車場
+</div>
+
 </main>
 
 <aside class="side">
+
 <section class="panel">
 <h1>関西学院大学<br>神戸三田キャンパス</h1>
-<p class="sub">立体的に見渡すための概略モデルです。ドラッグで視点を回転できます。</p>
+
+<p class="sub">
+立体的に見渡すための概略モデルです。
+ドラッグで自由に視点を回転できます。
+</p>
+
 <input id="search" class="search" placeholder="施設名で検索">
+
 <div id="buildingList" class="building-list"></div>
 </section>
 
 <section class="panel detail" id="detail">
 <div class="detail-name">施設を選択してください</div>
-<p>地図上の建物、または施設一覧を選ぶと、ここに説明が表示されます。</p>
+<p>
+地図上の建物、または施設一覧を選ぶと、
+ここに説明が表示されます。
+</p>
 </section>
+
 </aside>
 </div>
 
@@ -81,63 +248,56 @@ const canvas=document.getElementById("campus");
 const ctx=canvas.getContext("2d");
 
 if(!ctx){
-document.getElementById("detail").textContent="このブラウザでは描画機能を利用できません。";
-return;
+ document.getElementById("detail").textContent=
+ "このブラウザでは描画機能を利用できません。";
+ return;
 }
 
 const B=[
 {
-id:"a",
-name:"校舎エリア A",
+id:"a",name:"校舎エリア A",
 x:-105,z:-45,w:75,d:46,h:27,
-desc:"授業・研究に関わる校舎エリアを表す概略モデルです。実際の建物名称や用途は大学公式案内で確認してください。"
+desc:"授業・研究に関わる校舎エリアを表す概略モデルです。"
 },
 {
-id:"b",
-name:"校舎エリア B",
+id:"b",name:"校舎エリア B",
 x:5,z:-65,w:82,d:48,h:34,
 desc:"複数階の校舎を想定した概略モデルです。"
 },
 {
-id:"c",
-name:"校舎エリア C",
+id:"c",name:"校舎エリア C",
 x:112,z:-32,w:68,d:45,h:24,
 desc:"教育・研究施設を表す概略モデルです。"
 },
 {
-id:"d",
-name:"アカデミック・コモンズ",
+id:"d",name:"アカデミック・コモンズ",
 x:-38,z:18,w:65,d:43,h:22,
 desc:"学生同士の学びや交流を支える施設です。"
 },
 {
-id:"e",
-name:"図書館メディア館",
+id:"e",name:"図書館メディア館",
 x:58,z:42,w:72,d:48,h:28,
-desc:"図書・学習資料などを利用する施設です。最新の館内案内は大学公式サイトで確認してください。",
+desc:"図書・学習資料などを利用する施設です。",
 url:"https://www.kwansei.ac.jp/ksc/"
 },
 {
-id:"f",
-name:"体育施設エリア",
+id:"f",name:"体育施設エリア",
 x:-145,z:100,w:78,d:52,h:18,
-desc:"体育・課外活動に関わる施設群を表した概略表示です。"
+desc:"体育・課外活動に関わる施設群です。"
 },
 {
-id:"g",
-name:"礼拝堂周辺",
+id:"g",name:"礼拝堂周辺",
 x:-30,z:112,w:48,d:36,h:19,
 desc:"礼拝堂周辺を示す概略モデルです。"
 },
 {
-id:"h",
-name:"学生支援・厚生施設",
+id:"h",name:"学生支援・厚生施設",
 x:105,z:118,w:62,d:42,h:18,
-desc:"学生生活を支える施設群を表した概略モデルです。"
+desc:"学生生活を支える施設群です。"
 }
 ];
 
-let yaw=-.68;
+let yaw=-0.68;
 let zoom=1;
 let W=1;
 let H=1;
@@ -147,319 +307,393 @@ let selected=null;
 
 const hits=[];
 
+// 地形の高さ
 function elev(x,z){
-return 3.5*Math.sin((x+90)/95)
-+2.6*Math.cos((z-20)/75)
-+1.8*Math.sin((x+z)/110);
+ return 3.5*Math.sin((x+90)/95)
+ +2.6*Math.cos((z-20)/75)
+ +1.8*Math.sin((x+z)/110);
 }
 
+// 3D座標を画面座標に変換
 function P(x,y,z){
-let c=Math.cos(yaw);
-let s=Math.sin(yaw);
-let rx=x*c-z*s;
-let rz=x*s+z*c;
-let k=sc*zoom;
 
-return{
-x:W*.49+rx*k,
-y:H*.55+(rz*.48-y*.95)*k
-};
+ let c=Math.cos(yaw);
+ let s=Math.sin(yaw);
+
+ let rx=x*c-z*s;
+ let rz=x*s+z*c;
+
+ let k=sc*zoom;
+
+ return{
+  x:W*.49+rx*k,
+  y:H*.55+(rz*.48-y*.95)*k
+ };
 }
 
+// 多角形描画
 function polygon(ps,fill,stroke="#9aa798",lw=1){
-ctx.beginPath();
 
-ps.forEach((p,i)=>{
-i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);
-});
+ ctx.beginPath();
 
-ctx.closePath();
-ctx.fillStyle=fill;
-ctx.fill();
-ctx.strokeStyle=stroke;
-ctx.lineWidth=lw;
-ctx.stroke();
+ ps.forEach((p,i)=>{
+  i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);
+ });
+
+ ctx.closePath();
+ ctx.fillStyle=fill;
+ ctx.fill();
+
+ ctx.strokeStyle=stroke;
+ ctx.lineWidth=lw;
+ ctx.stroke();
 }
 
+// 地面・道路・運動場・駐車場
 function ground(){
 
-polygon([
-P(-245,0,-190),
-P(245,0,-190),
-P(245,0,205),
-P(-245,0,205)
-],"#d7e0d0","#c0cbbb");
+ polygon([
+  P(-245,0,-190),
+  P(245,0,-190),
+  P(245,0,205),
+  P(-245,0,205)
+ ],"#d7e0d0","#c0cbbb");
 
-for(let i=0;i<5;i++){
-let x=-220+i*90;
+ // 地形の色分け
+ for(let i=0;i<5;i++){
 
-polygon([
-P(x,elev(x,-170),-170),
-P(x+80,elev(x+80,-170),-170),
-P(x+80,elev(x+80,170),170),
-P(x,elev(x,170),170)
-],i%2?"#cbd9c4":"#d3dfcb","rgba(110,135,105,.2)",.6);
+  let x=-220+i*90;
+
+  polygon([
+   P(x,elev(x,-170),-170),
+   P(x+80,elev(x+80,-170),-170),
+   P(x+80,elev(x+80,170),170),
+   P(x,elev(x,170),170)
+  ],i%2?"#cbd9c4":"#d3dfcb","rgba(110,135,105,.2)",.6);
+ }
+
+ // 道路
+ [
+  [[-220,-10],[220,-10]],
+  [[-5,-180],[-5,190]],
+  [[-190,75],[195,75]]
+ ].forEach(r=>{
+
+  let a=r[0];
+  let b=r[1];
+
+  let p=P(a[0],elev(a[0],a[1])+.5,a[1]);
+  let q=P(b[0],elev(b[0],b[1])+.5,b[1]);
+
+  ctx.lineCap="round";
+  ctx.strokeStyle="#b9b9ad";
+  ctx.lineWidth=15*sc*zoom;
+
+  ctx.beginPath();
+  ctx.moveTo(p.x,p.y);
+  ctx.lineTo(q.x,q.y);
+  ctx.stroke();
+
+  ctx.strokeStyle="#eeeee5";
+  ctx.lineWidth=1;
+  ctx.stroke();
+ });
+
+ // 運動場
+ polygon([
+  P(-225,elev(-225,125)+1,125),
+  P(-120,elev(-120,125)+1,125),
+  P(-120,elev(-120,183)+1,183),
+  P(-225,elev(-225,183)+1,183)
+ ],"#9dbb91","#789a78");
+
+ // 駐車場
+ polygon([
+  P(155,elev(155,130)+1,130),
+  P(227,elev(227,130)+1,130),
+  P(227,elev(227,178)+1,178),
+  P(155,elev(155,178)+1,178)
+ ],"#b9bcb5","#969d95");
 }
 
-[
-[[-220,-10],[220,-10]],
-[[-5,-180],[-5,190]],
-[[-190,75],[195,75]]
-].forEach(r=>{
-let a=r[0];
-let b=r[1];
-
-let p=P(a[0],elev(...a)+.5,a[1]);
-let q=P(b[0],elev(...b)+.5,b[1]);
-
-ctx.lineCap="round";
-ctx.strokeStyle="#b9b9ad";
-ctx.lineWidth=15*sc*zoom;
-ctx.beginPath();
-ctx.moveTo(p.x,p.y);
-ctx.lineTo(q.x,q.y);
-ctx.stroke();
-
-ctx.strokeStyle="#eeeee5";
-ctx.lineWidth=1;
-ctx.stroke();
-});
-
-polygon([
-P(-225,elev(-225,125)+1,125),
-P(-120,elev(-120,125)+1,125),
-P(-120,elev(-120,183)+1,183),
-P(-225,elev(-225,183)+1,183)
-],"#9dbb91","#789a78");
-
-polygon([
-P(155,elev(155,130)+1,130),
-P(227,elev(227,130)+1,130),
-P(227,elev(227,178)+1,178),
-P(155,elev(155,178)+1,178)
-],"#b9bcb5","#969d95");
-}
-
+// 建物描画
 function building(b){
 
-let {x,z,w,d,h}=b;
-let y=elev(x,z);
+ let {x,z,w,d,h}=b;
+ let y=elev(x,z);
 
-let p0=P(x,y,z);
-let p1=P(x+w,y,z);
-let p2=P(x+w,y,z+d);
-let p3=P(x,y,z+d);
+ let p0=P(x,y,z);
+ let p1=P(x+w,y,z);
+ let p2=P(x+w,y,z+d);
+ let p3=P(x,y,z+d);
 
-let t0=P(x,y+h,z);
-let t1=P(x+w,y+h,z);
-let t2=P(x+w,y+h,z+d);
-let t3=P(x,y+h,z+d);
+ let t0=P(x,y+h,z);
+ let t1=P(x+w,y+h,z);
+ let t2=P(x+w,y+h,z+d);
+ let t3=P(x,y+h,z+d);
 
-let on=selected===b.id;
+ let on=selected===b.id;
 
-polygon(
-[p1,p2,t2,t1],
-on?"#849b87":"#9eaa9d"
-);
+ // 側面
+ polygon(
+  [p1,p2,t2,t1],
+  on?"#849b87":"#9eaa9d"
+ );
 
-polygon(
-[p2,p3,t3,t2],
-on?"#a7b8a6":"#b9c4b8"
-);
+ polygon(
+  [p2,p3,t3,t2],
+  on?"#a7b8a6":"#b9c4b8"
+ );
 
-polygon(
-[t0,t1,t2,t3],
-on?"#e5c99a":"#d9d8c8",
-on?"#426b4e":"#8e998d",
-on?2:1
-);
+ // 屋根
+ polygon(
+  [t0,t1,t2,t3],
+  on?"#e5c99a":"#d9d8c8",
+  on?"#426b4e":"#8e998d",
+  on?2:1
+ );
 
-const c=P(x+w/2,y+h+2,z+d/2);
+ const c=P(x+w/2,y+h+2,z+d/2);
 
-ctx.font="12px system-ui";
-ctx.textAlign="center";
-ctx.fillStyle="#31443a";
-ctx.fillText(b.name,c.x,c.y-6);
+ ctx.font="12px system-ui";
+ ctx.textAlign="center";
+ ctx.fillStyle="#31443a";
+ ctx.fillText(b.name,c.x,c.y-6);
 
-hits.push({b,pts:[t0,t1,t2,t3]});
+ hits.push({b,pts:[t0,t1,t2,t3]});
 }
 
+// 全体描画
 function render(){
 
-let r=canvas.getBoundingClientRect();
-let dpr=Math.min(devicePixelRatio||1,2);
+ let r=canvas.getBoundingClientRect();
+ let dpr=Math.min(devicePixelRatio||1,2);
 
-let cw=Math.max(1,Math.round(r.width*dpr));
-let ch=Math.max(1,Math.round(r.height*dpr));
+ let cw=Math.max(1,Math.round(r.width*dpr));
+ let ch=Math.max(1,Math.round(r.height*dpr));
 
-if(canvas.width!==cw||canvas.height!==ch){
-canvas.width=cw;
-canvas.height=ch;
+ if(canvas.width!==cw||canvas.height!==ch){
+  canvas.width=cw;
+  canvas.height=ch;
+ }
+
+ W=cw;
+ H=ch;
+
+ sc=Math.min(W/650,H/520);
+
+ ctx.clearRect(0,0,W,H);
+
+ let g=ctx.createLinearGradient(0,0,0,H);
+
+ g.addColorStop(0,"#e9ece4");
+ g.addColorStop(1,"#dfe6da");
+
+ ctx.fillStyle=g;
+ ctx.fillRect(0,0,W,H);
+
+ hits.length=0;
+
+ ground();
+
+ // 奥から手前の順番で建物を描画
+ [...B].sort((a,b)=>
+  (a.x+a.w/2)*Math.sin(yaw)
+  +(a.z+a.d/2)*Math.cos(yaw)
+  -
+  (
+   (b.x+b.w/2)*Math.sin(yaw)
+   +(b.z+b.d/2)*Math.cos(yaw)
+  )
+ ).forEach(building);
 }
 
-W=cw;
-H=ch;
-sc=Math.min(W/650,H/520);
-
-ctx.clearRect(0,0,W,H);
-
-let g=ctx.createLinearGradient(0,0,0,H);
-g.addColorStop(0,"#e9ece4");
-g.addColorStop(1,"#dfe6da");
-
-ctx.fillStyle=g;
-ctx.fillRect(0,0,W,H);
-
-hits.length=0;
-ground();
-
-[...B].sort((a,b)=>
-(a.x+a.w/2)*Math.sin(yaw)
-+(a.z+a.d/2)*Math.cos(yaw)
--
-((b.x+b.w/2)*Math.sin(yaw)
-+(b.z+b.d/2)*Math.cos(yaw))
-).forEach(building);
-}
-
+// 建物クリック判定
 function inside(p,ps){
 
-let yes=false;
+ let yes=false;
 
-for(let i=0,j=ps.length-1;i<ps.length;j=i++){
+ for(let i=0,j=ps.length-1;i<ps.length;j=i++){
 
-let a=ps[i];
-let b=ps[j];
+  let a=ps[i];
+  let b=ps[j];
 
-if(
-(a.y>p.y)!==(b.y>p.y)
-&&
-p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x
-){
-yes=!yes;
+  if(
+   (a.y>p.y)!==(b.y>p.y)
+   &&
+   p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x
+  ){
+   yes=!yes;
+  }
+ }
+
+ return yes;
 }
-}
 
-return yes;
-}
-
+// 施設選択
 function select(id){
 
-selected=id;
+ selected=id;
 
-let b=B.find(v=>v.id===id);
-if(!b)return;
+ let b=B.find(v=>v.id===id);
+ if(!b)return;
 
-document.getElementById("detail").innerHTML=`
-<div class="detail-name">${b.name}</div>
-<p>${b.desc}</p>
-${b.url?`<p><a href="${b.url}" target="_blank" rel="noopener">大学公式サイト・施設案内 ↗</a></p>`:""}
-<p class="note">※建物の位置・形状・高さは説明用の概略表現です。未確認のフロア図面は掲載していません。</p>
-`;
+ document.getElementById("detail").innerHTML=`
+ <div class="detail-name">${b.name}</div>
+ <p>${b.desc}</p>
+ ${b.url?`<p><a href="${b.url}" target="_blank" rel="noopener">大学公式サイト・施設案内 ↗</a></p>`:""}
+ <p class="note">※建物の位置・形状・高さは説明用の概略表現です。未確認のフロア図面は掲載していません。</p>
+ `;
 
-document.querySelectorAll(".building-list button").forEach(el=>{
-el.classList.toggle("active",el.dataset.id===id);
-});
+ document.querySelectorAll(".building-list button").forEach(el=>{
+  el.classList.toggle("active",el.dataset.id===id);
+ });
 
-render();
+ render();
 }
 
+// 施設一覧
 function populate(q=""){
 
-let box=document.getElementById("buildingList");
-box.innerHTML="";
+ let box=document.getElementById("buildingList");
+ box.innerHTML="";
 
-B.filter(b=>b.name.toLowerCase().includes(q.toLowerCase()))
-.forEach(b=>{
+ B.filter(b=>b.name.toLowerCase().includes(q.toLowerCase()))
+ .forEach(b=>{
 
-let bt=document.createElement("button");
-bt.textContent="▢ "+b.name;
-bt.dataset.id=b.id;
-bt.onclick=()=>select(b.id);
+  let bt=document.createElement("button");
 
-box.appendChild(bt);
-});
+  bt.textContent="▢ "+b.name;
+  bt.dataset.id=b.id;
+  bt.onclick=()=>select(b.id);
+
+  box.appendChild(bt);
+ });
 }
 
+// 視点変更
+function setView(angle,buttonId){
+
+ yaw=angle;
+ render();
+
+ document.querySelectorAll(".controls button").forEach(b=>{
+  b.classList.remove("active");
+ });
+
+ if(buttonId){
+  document.getElementById(buttonId).classList.add("active");
+ }
+}
+
+// ドラッグ回転
 canvas.addEventListener("pointerdown",e=>{
-canvas.setPointerCapture(e.pointerId);
-drag={
-x:e.clientX,
-y:e.clientY,
-yaw
-};
+
+ canvas.setPointerCapture(e.pointerId);
+
+ drag={
+  x:e.clientX,
+  y:e.clientY,
+  yaw
+ };
 });
 
 canvas.addEventListener("pointermove",e=>{
-if(drag){
-yaw=drag.yaw+(e.clientX-drag.x)*.008;
-render();
-}
+
+ if(drag){
+
+  yaw=drag.yaw+(e.clientX-drag.x)*.008;
+  render();
+ }
 });
 
 canvas.addEventListener("pointerup",e=>{
 
-if(!drag)return;
+ if(!drag)return;
 
-let moved=Math.hypot(
-e.clientX-drag.x,
-e.clientY-drag.y
-);
+ let moved=Math.hypot(
+  e.clientX-drag.x,
+  e.clientY-drag.y
+ );
 
-drag=null;
+ drag=null;
 
-if(moved<5){
+ if(moved<5){
 
-let r=canvas.getBoundingClientRect();
+  let r=canvas.getBoundingClientRect();
 
-let p={
-x:(e.clientX-r.left)*canvas.width/r.width,
-y:(e.clientY-r.top)*canvas.height/r.height
-};
+  let p={
+   x:(e.clientX-r.left)*canvas.width/r.width,
+   y:(e.clientY-r.top)*canvas.height/r.height
+  };
 
-for(let i=hits.length-1;i>=0;i--){
-if(inside(p,hits[i].pts)){
-select(hits[i].b.id);
-break;
-}
-}
-}
+  for(let i=hits.length-1;i>=0;i--){
+
+   if(inside(p,hits[i].pts)){
+    select(hits[i].b.id);
+    break;
+   }
+  }
+ }
 });
 
+// ホイールズーム
 canvas.addEventListener("wheel",e=>{
-e.preventDefault();
 
-zoom=Math.max(
-.55,
-Math.min(2.1,zoom*(e.deltaY<0?1.08:.92))
-);
+ e.preventDefault();
 
-render();
+ zoom=Math.max(
+  .55,
+  Math.min(2.1,zoom*(e.deltaY<0?1.08:.92))
+ );
+
+ render();
+
 },{passive:false});
 
+// ここから4方向の視点切り替え
+
+// 初期視点
 document.getElementById("reset").onclick=()=>{
-yaw=-.68;
-zoom=1;
-render();
+ zoom=1;
+ setView(-0.68,"reset");
 };
 
-document.getElementById("zoomIn").onclick=()=>{
-zoom=Math.min(2.1,zoom*1.15);
-render();
-};
-
-document.getElementById("zoomOut").onclick=()=>{
-zoom=Math.max(.55,zoom/1.15);
-render();
-};
-
+// 北
 document.getElementById("north").onclick=()=>{
-yaw=0;
-render();
+ setView(0,"north");
 };
 
+// 東
+document.getElementById("east").onclick=()=>{
+ setView(Math.PI/2,"east");
+};
+
+// 南
+document.getElementById("south").onclick=()=>{
+ setView(Math.PI,"south");
+};
+
+// 西
+document.getElementById("west").onclick=()=>{
+ setView(-Math.PI/2,"west");
+};
+
+// 拡大
+document.getElementById("zoomIn").onclick=()=>{
+ zoom=Math.min(2.1,zoom*1.15);
+ render();
+};
+
+// 縮小
+document.getElementById("zoomOut").onclick=()=>{
+ zoom=Math.max(.55,zoom/1.15);
+ render();
+};
+
+// 検索
 document.getElementById("search").addEventListener("input",e=>{
-populate(e.target.value);
+ populate(e.target.value);
 });
 
 window.addEventListener("resize",render);
@@ -469,5 +703,6 @@ render();
 
 })();
 </script>
+
 </body>
 </html>
